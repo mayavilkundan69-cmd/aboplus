@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ABO+ Admin Panel</title>
+  <style>
+    body { font-family: Segoe UI, sans-serif; padding: 40px; background: #f9f9f9; }
+    h1 { color: #c70000; }
+    .donor-card {
+      background: #fff; border-radius: 8px; padding: 15px 20px; margin: 10px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    button {
+      background: #c70000; color: #fff; border: none; border-radius: 5px;
+      padding: 8px 14px; cursor: pointer; transition: 0.2s;
+    }
+    button:hover { background: #a10000; }
+  </style>
+</head>
+<body>
+  <h1>Pending Donor Approvals</h1>
+  <div id="pendingList"></div>
+
+  <script>
+    const adminPassword = "abo123"; // change this
+
+const entered = prompt("Enter admin password:");
+if (entered !== adminPassword) {
+  alert("Access denied.");
+  window.location.href = "index.html";
+}
+
+    const pendingList = document.getElementById("pendingList");
+    const pendingDonors = JSON.parse(localStorage.getItem("pendingDonors")) || [];
+    const donors = JSON.parse(localStorage.getItem("donors")) || [];
+
+    function renderPending() {
+      pendingList.innerHTML = "";
+      if (pendingDonors.length === 0) {
+        pendingList.innerHTML = "<p>No pending donors.</p>";
+        return;
+      }
+
+      pendingDonors.forEach((d, i) => {
+        const div = document.createElement("div");
+        div.classList.add("donor-card");
+        div.innerHTML = `
+          <div>
+            <strong>${d.name}</strong> — ${d.blood} (${d.district})<br>
+            <small>${d.email} | ${d.phone}</small>
+          </div>
+          <button onclick="approveDonor(${i})">Approve</button>
+        `;
+        pendingList.appendChild(div);
+      });
+    }
+
+    function approveDonor(index) {
+      const donor = pendingDonors.splice(index, 1)[0];
+      donor.status = "approved";
+      donors.push(donor);
+      localStorage.setItem("pendingDonors", JSON.stringify(pendingDonors));
+      localStorage.setItem("donors", JSON.stringify(donors));
+      alert(`${donor.name} has been approved!`);
+      renderPending();
+    }
+
+    renderPending();
+  </script>
+</body>
+</html>
